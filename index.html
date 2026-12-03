@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aldanth Precatórios — Painel de Growth 2026</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0b0406}
+  .vx{--vx-bg:#0b0406;--vx-panel:#150709;--vx-panel2:#1e0a0e;--vx-line:#3d141b;--vx-fg:#f7ebed;--vx-muted:#b8969c;--vx-red:#e3142f;--vx-red2:#ff3b5c;--vx-pink:#ff8aa3;--vx-soft:#ffd6de;--vx-grid:rgba(255,110,130,.10);
+    background:radial-gradient(1100px 480px at 8% -12%,rgba(227,20,47,.26),transparent 62%),radial-gradient(800px 380px at 105% 0%,rgba(255,59,92,.12),transparent 60%),var(--vx-bg);
+    color:var(--vx-fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:clamp(16px,3vw,40px);min-height:100vh}
+  .vx-wrap{max-width:1320px;margin:0 auto}
+  .vx-eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--vx-red2);margin:0 0 8px;font-weight:600}
+  .vx-title{margin:0;font-size:clamp(26px,4.4vw,44px);font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#ff2a45;text-shadow:0 0 18px rgba(255,30,60,.55),0 0 2px rgba(255,90,110,.9);line-height:1.1}
+  .vx-lede{max-width:86ch;color:var(--vx-muted);margin:14px 0 0;line-height:1.6;font-size:15px}
+  .vx-lede b{color:var(--vx-fg);font-weight:600;font-variant-numeric:tabular-nums}
+  .vx-tabs{display:flex;gap:4px;margin:26px 0 18px;flex-wrap:wrap;border-bottom:1px solid var(--vx-line)}
+  .vx-tab{appearance:none;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--vx-muted);padding:10px 16px;font:inherit;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;margin-bottom:-1px}
+  .vx-tab:hover{color:var(--vx-fg)}
+  .vx-tab.is-on{color:#fff;border-bottom-color:var(--vx-red);text-shadow:0 0 10px rgba(255,40,70,.6)}
+  .vx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .vx-kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:980px){.vx-kpis,.vx-kpis.k3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+  .vx-card{background:linear-gradient(180deg,var(--vx-panel2),var(--vx-panel));border:1px solid var(--vx-line);border-radius:10px;padding:16px 18px;position:relative}
+  .vx-kpi{overflow:hidden}
+  .vx-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--vx-red);box-shadow:0 0 12px var(--vx-red)}
+  .vx-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--vx-muted);margin:0 0 8px;font-weight:600}
+  .vx-big{font-size:clamp(21px,2.4vw,30px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;display:block}
+  .vx-sub{font-size:12px;color:var(--vx-muted);margin:8px 0 0}
+  .vx-sub b{color:var(--vx-pink);font-weight:600;font-variant-numeric:tabular-nums}
+  .vx-panel{margin-top:14px}
+  .vx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .vx-h{margin:0;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .vx-hsub{margin:4px 0 0;font-size:12px;color:var(--vx-muted)}
+  .vx-seg{display:inline-flex;border:1px solid var(--vx-line);border-radius:999px;padding:3px;background:#0e0507;flex-wrap:wrap}
+  .vx-seg button{appearance:none;border:0;background:transparent;color:var(--vx-muted);font:inherit;font-size:12px;font-weight:600;padding:6px 13px;border-radius:999px;cursor:pointer}
+  .vx-seg button:hover{color:var(--vx-fg)}
+  .vx-seg button.is-on{background:var(--vx-red);color:#fff;box-shadow:0 0 14px rgba(227,20,47,.55)}
+  .vx-chart{position:relative;min-height:300px;width:100%}
+  .vx-chart svg{display:block;overflow:visible}
+  .vx-axis text{fill:var(--vx-muted);font-size:11px;font-family:inherit}
+  .vx-base{stroke:var(--vx-line)}
+  .vx-gridl line{stroke:var(--vx-grid)}
+  .vx-hl{fill:rgba(255,59,92,.08)}
+  .vx-vlab{fill:var(--vx-soft);font-size:10.5px;font-weight:600;font-family:inherit}
+  .vx-avg{stroke:var(--vx-soft);stroke-dasharray:4 4;opacity:.55}
+  .vx-avgl{fill:var(--vx-soft);font-size:11px;opacity:.85;font-family:inherit}
+  .vx-bars{filter:drop-shadow(0 0 6px rgba(227,20,47,.35))}
+  .vx-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--vx-muted);margin:0 0 6px;padding:0;list-style:none;min-height:18px}
+  .vx-legend i,.vx-leg i,.vx-tip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .vx-note{font-size:11.5px;color:var(--vx-muted);margin:10px 0 0}
+  .vx-tip{position:absolute;left:0;top:0;pointer-events:none;background:#12060a;border:1px solid #5c1c27;border-radius:8px;padding:10px 12px;font-size:12px;box-shadow:0 10px 28px rgba(0,0,0,.55);opacity:0;transition:opacity .12s;min-width:210px;z-index:5}
+  .vx-tip-h{font-weight:700;margin-bottom:6px;color:#fff}
+  .vx-tip-row{display:flex;justify-content:space-between;gap:16px;padding:2px 0;color:var(--vx-muted)}
+  .vx-tip-row b{color:var(--vx-fg);font-variant-numeric:tabular-nums;font-weight:600}
+  .vx-tip-sep{border-top:1px solid var(--vx-line);margin:5px 0}
+  .vx-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,310px);gap:14px;margin-top:14px;align-items:start}
+  .vx-split>.vx-panel{margin-top:0}
+  @media (max-width:880px){.vx-split{grid-template-columns:minmax(0,1fr)}}
+  .vx-donuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:14px}
+  .vx-donut{position:relative;display:flex;justify-content:center;min-height:170px}
+  .vx-dc-v{fill:#fff;font-size:16px;font-weight:700;font-family:inherit}
+  .vx-dc-l{fill:var(--vx-muted);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-family:inherit}
+  .vx-leg{list-style:none;margin:10px 0 0;padding:0;font-size:12.5px;color:var(--vx-muted)}
+  .vx-leg li{display:flex;justify-content:space-between;padding:3px 0}
+  .vx-leg b{color:var(--vx-fg);font-variant-numeric:tabular-nums}
+  .vx-tablewrap{overflow-x:auto}
+  .vx-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  .vx-table th,.vx-table td{padding:8px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(255,90,110,.08)}
+  .vx-table thead th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--vx-muted);font-weight:700;border-bottom:1px solid var(--vx-line)}
+  .vx-table .num{text-align:right}
+  .vx-table tbody tr:hover td{background-color:rgba(255,59,92,.06)}
+  .vx-table tfoot th,.vx-table tfoot td{font-weight:700;color:#fff;border-top:1px solid var(--vx-line);border-bottom:0}
+  .vx-foot{margin:24px 0 0;font-size:11.5px;color:var(--vx-muted);line-height:1.6}
+  .vx-def{margin-top:14px;font-size:12.5px;color:var(--vx-muted)}
+  .vx-def summary{cursor:pointer;color:var(--vx-fg);font-weight:600}
+  .vx-def ul{margin:8px 0 0;padding-left:18px;line-height:1.6}
+  /* Funil */
+  .vx-funnel{display:grid;gap:10px;margin-top:6px}
+  .vx-fr{display:grid;grid-template-columns:90px minmax(0,1fr) 210px;gap:14px;align-items:center}
+  .vx-fr-l{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--vx-muted);font-weight:700}
+  .vx-fr-track{position:relative;height:38px;background:rgba(255,90,110,.05);border-radius:6px}
+  .vx-fr-bar{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#7a0a1a,#ff3b5c);box-shadow:0 0 14px rgba(227,20,47,.45);min-width:6px}
+  .vx-fr-v{position:absolute;top:50%;transform:translateY(-50%);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .vx-fr-m{font-size:12px;color:var(--vx-muted);line-height:1.5}
+  .vx-fr-m b{color:var(--vx-pink);font-variant-numeric:tabular-nums}
+  @media (max-width:640px){.vx-fr{grid-template-columns:70px minmax(0,1fr)}.vx-fr-m{grid-column:2}}
+  /* Criativos */
+  .vx-cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+  @media (max-width:980px){.vx-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:620px){.vx-cgrid{grid-template-columns:minmax(0,1fr)}}
+  .vx-cr{display:flex;flex-direction:column;gap:12px}
+  .vx-cr-top{display:flex;gap:14px;align-items:flex-start}
+  .vx-cr-n{font-size:34px;font-weight:800;line-height:1;color:#ff2a45;text-shadow:0 0 12px rgba(255,30,60,.5);font-variant-numeric:tabular-nums;min-width:44px}
+  .vx-cr-t{font-size:14px;font-weight:700;letter-spacing:.04em;line-height:1.3;margin:2px 0 6px}
+  .vx-chip{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--vx-line);color:var(--vx-muted);margin-right:6px}
+  .vx-chip.on{border-color:var(--vx-red);color:#fff;background:rgba(227,20,47,.25)}
+  .vx-cr-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+  .vx-cr-m div{display:flex;flex-direction:column}
+  .vx-cr-m span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--vx-muted);font-weight:600}
+  .vx-cr-m b{font-size:17px;font-variant-numeric:tabular-nums}
+  .vx-cr-bar{height:6px;border-radius:3px;background:rgba(255,90,110,.08);overflow:hidden}
+  .vx-cr-bar i{display:block;height:100%;background:linear-gradient(90deg,#7a0a1a,#ff3b5c);box-shadow:0 0 8px rgba(227,20,47,.5)}
+  .vx-cr-f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--vx-muted)}
+  .vx-cr-f a{color:var(--vx-pink);font-weight:600;text-decoration:none;white-space:nowrap}
+  .vx-cr-f a:hover{color:#fff}
+  .vx-table a{color:var(--vx-pink);text-decoration:none}
+  .vx-cr-img{display:block;margin:-16px -18px 2px;aspect-ratio:4/5;overflow:hidden;border-radius:10px 10px 0 0;background:#0e0507;border-bottom:1px solid var(--vx-line)}
+  .vx-cr-img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .25s}
+  .vx-cr-img:hover img{transform:scale(1.03)}
+  @media (prefers-reduced-motion:reduce){.vx-cr-img img{transition:none}}
+  .vx-thumb{width:30px;height:38px;object-fit:cover;object-position:top;border-radius:4px;vertical-align:middle;margin-right:10px;border:1px solid var(--vx-line)}
+  /* CRM */
+  .vx-bl{display:grid;gap:8px;margin-top:6px}
+  .vx-br{display:grid;grid-template-columns:40px minmax(150px,260px) minmax(0,1fr) 150px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,90,110,.08)}
+  .vx-br img,.vx-br .ph{width:40px;height:50px;object-fit:cover;object-position:top;border-radius:5px;border:1px solid var(--vx-line);background:#0e0507;display:block}
+  .vx-br-n{font-size:12.5px;font-weight:700;letter-spacing:.03em;line-height:1.3}
+  .vx-br-n small{display:block;font-weight:500;color:var(--vx-muted);letter-spacing:0;font-size:11.5px;margin-top:2px}
+  .vx-br-t{position:relative;height:26px;background:rgba(255,90,110,.05);border-radius:5px}
+  .vx-br-t i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#7a0a1a,#ff3b5c);box-shadow:0 0 10px rgba(227,20,47,.4);min-width:4px}
+  .vx-br-t b{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .vx-br-m{font-size:12px;color:var(--vx-muted);text-align:right;line-height:1.45}
+  .vx-br-m b{color:var(--vx-fg);font-variant-numeric:tabular-nums}
+  @media (max-width:760px){.vx-br{grid-template-columns:40px minmax(0,1fr)}.vx-br-t,.vx-br-m{grid-column:2}.vx-br-m{text-align:left}}
+  .vx-crm-tag{font-size:12px;color:var(--vx-pink);margin-top:-4px}
+  .vx-crm-tag b{color:#fff;font-variant-numeric:tabular-nums}
+  @media print{.vx-tabs,.vx-seg{display:none}.vx-tabpanel{display:block!important}.vx-tabpanel+.vx-tabpanel{break-before:page}}
+</style>
+</head>
+<body>
+<div class="vx"><div class="vx-wrap">
+  <header>
+    <p class="vx-eyebrow">Painel de Growth · Aquisição e Retorno 2026</p>
+    <h1 class="vx-title">Aldanth Precatórios</h1>
+    <p class="vx-lede">De janeiro a novembro de 2026, foram investidos <b data-t="inv.brl"></b> em mídia (Meta + Google), gerando <b data-t="leads.int"></b> leads, <b data-t="mql.int"></b> MQLs e <b data-t="sql.int"></b> SQLs. Foram <b data-t="compras.int"></b> compras, que somam <b data-t="valor.brl"></b>, com ROAS de <b data-t="roas.x1"></b> e ROI de <b data-t="roi.x2"></b>.</p>
+  </header>
+
+  <div class="vx-tabs" role="tablist" aria-label="Visão">
+    <button type="button" role="tab" class="vx-tab is-on" data-tab="consolidado" aria-selected="true">Consolidado</button>
+    <button type="button" role="tab" class="vx-tab" data-tab="plataformas" aria-selected="false">Plataformas</button>
+    <button type="button" role="tab" class="vx-tab" data-tab="funil" aria-selected="false">Funil</button>
+    <button type="button" role="tab" class="vx-tab" data-tab="retorno" aria-selected="false">Investimento × Retorno</button>
+    <button type="button" role="tab" class="vx-tab" data-tab="criativos" aria-selected="false">Criativos Meta</button>
+  </div>
+
+  <!-- CONSOLIDADO -->
+  <section class="vx-tabpanel" id="consolidado" role="tabpanel">
+    <div class="vx-kpis" id="kpi-cons"></div>
+    <div class="vx-split">
+      <div class="vx-card vx-panel">
+        <div class="vx-head">
+          <div><h2 class="vx-h">Evolução mensal</h2><p class="vx-hsub">Passe o mouse ou toque num mês para ver o detalhe.</p></div>
+          <div class="vx-seg" data-seg="cons"></div>
+        </div>
+        <ul class="vx-legend" data-legend="cons"></ul>
+        <div class="vx-chart" data-chart="cons"></div>
+        <p class="vx-note">Linha tracejada = média mensal do período (11 meses).</p>
+      </div>
+      <div class="vx-card vx-panel">
+        <h2 class="vx-h">Participação por plataforma</h2>
+        <p class="vx-hsub">Meta × Google no acumulado do ano</p>
+        <div class="vx-donuts">
+          <div><p class="vx-label">Investimento</p><div class="vx-donut" data-donut="inv"></div>
+            <ul class="vx-leg"><li><span><i style="background:var(--vx-red)"></i>Meta</span><b data-share="meta.inv"></b></li><li><span><i style="background:var(--vx-pink)"></i>Google</span><b data-share="google.inv"></b></li></ul></div>
+          <div><p class="vx-label">Leads</p><div class="vx-donut" data-donut="leads"></div>
+            <ul class="vx-leg"><li><span><i style="background:var(--vx-red)"></i>Meta</span><b data-share="meta.leads"></b></li><li><span><i style="background:var(--vx-pink)"></i>Google</span><b data-share="google.leads"></b></li></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="vx-card vx-panel"><h2 class="vx-h" style="margin-bottom:10px">Mês a mês — consolidado</h2><div class="vx-tablewrap" data-table="cons"></div></div>
+  </section>
+
+  <!-- PLATAFORMAS -->
+  <section class="vx-tabpanel" id="plataformas" role="tabpanel" hidden>
+    <div class="vx-kpis k3" id="kpi-plat"></div>
+    <div class="vx-card vx-panel">
+      <div class="vx-head">
+        <div><h2 class="vx-h">Meta Ads × Google Ads</h2><p class="vx-hsub">Passe o mouse ou toque num mês para ver o detalhe.</p></div>
+        <div class="vx-seg" data-seg="plat"></div>
+      </div>
+      <ul class="vx-legend"><li><i style="background:var(--vx-red)"></i>Meta Ads</li><li><i style="background:var(--vx-pink)"></i>Google Ads</li></ul>
+      <div class="vx-chart" data-chart="plat"></div>
+      <p class="vx-note">Leads = conversões registradas em cada plataforma. MQL, SQL e compras só existem consolidados na DRE, sem divisão por canal.</p>
+    </div>
+    <div class="vx-card vx-panel"><h2 class="vx-h" style="margin-bottom:10px">Mês a mês — por plataforma</h2><div class="vx-tablewrap" data-table="plat"></div></div>
+  </section>
+
+  <!-- FUNIL -->
+  <section class="vx-tabpanel" id="funil" role="tabpanel" hidden>
+    <div class="vx-split" style="margin-top:0">
+      <div class="vx-card vx-panel">
+        <h2 class="vx-h">Funil acumulado · jan–nov</h2>
+        <p class="vx-hsub" style="margin-bottom:14px">Conversão a partir da etapa anterior e custo por etapa</p>
+        <div class="vx-funnel" id="funnel"></div>
+      </div>
+      <div class="vx-card vx-panel">
+        <h2 class="vx-h">Conversão ponta a ponta</h2>
+        <p class="vx-hsub">Lead → compra no acumulado</p>
+        <p class="vx-big" style="font-size:44px;margin:18px 0 4px;color:#ff2a45;text-shadow:0 0 14px rgba(255,30,60,.5)" data-t="tx_geral.pct2"></p>
+        <p class="vx-sub">de cada 100 leads, <b data-t="por100.dec1"></b> viram compra</p>
+        <ul class="vx-leg" style="margin-top:18px">
+          <li><span>Leads por compra</span><b data-t="leads_por_compra.dec1"></b></li>
+          <li><span>MQL → compra</span><b data-t="tx_mql_compra.pct1"></b></li>
+          <li><span>CAC (invest. ÷ compras)</span><b data-t="cac.brl"></b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="vx-card vx-panel">
+      <div class="vx-head">
+        <div><h2 class="vx-h">Taxas e custos mês a mês</h2><p class="vx-hsub">Passe o mouse ou toque num mês para ver o detalhe.</p></div>
+        <div class="vx-seg" data-seg="funil"></div>
+      </div>
+      <div class="vx-chart" data-chart="funil"></div>
+      <p class="vx-note">Linha tracejada = valor acumulado do ano (jan–nov), calculado sobre os totais, não sobre a média das taxas.</p>
+    </div>
+    <div class="vx-card vx-panel"><h2 class="vx-h" style="margin-bottom:10px">Funil por mês</h2><div class="vx-tablewrap" data-table="funil"></div></div>
+  </section>
+
+  <!-- RETORNO -->
+  <section class="vx-tabpanel" id="retorno" role="tabpanel" hidden>
+    <div class="vx-kpis k3" id="kpi-ret"></div>
+    <div class="vx-card vx-panel">
+      <div class="vx-head">
+        <div><h2 class="vx-h">Retorno mês a mês</h2><p class="vx-hsub">Passe o mouse ou toque num mês para ver o detalhe.</p></div>
+        <div class="vx-seg" data-seg="ret"></div>
+      </div>
+      <div class="vx-chart" data-chart="ret"></div>
+      <p class="vx-note">Em ROAS e ROI, a linha tracejada é o valor do ano (jan–nov). Em valor e ticket, é a média mensal.</p>
+    </div>
+    <div class="vx-card vx-panel"><h2 class="vx-h" style="margin-bottom:10px">Investimento e retorno por mês</h2><div class="vx-tablewrap" data-table="ret"></div>
+      <details class="vx-def"><summary>Como os números foram calculados</summary><ul>
+        <li>Investimento = Meta Ads + Google Ads (aba Plataformas). A soma bate com a coluna Investimento da DRE em todos os meses.</li>
+        <li>Leads = conversões das plataformas. MQL, SQL, compras e valor das compras vêm da aba DRE.</li>
+        <li>ROAS = valor das compras ÷ investimento em mídia.</li>
+        <li>ROI = (valor das compras × margem de 5%) ÷ investimento, mesma fórmula da DRE. O ROI não desconta fee, equipe, ferramentas nem outros custos fixos.</li>
+        <li>ROAS e ROI do ano são calculados sobre os totais (soma do valor ÷ soma do investimento), e não pela média dos meses.</li>
+        <li>Ticket médio = valor das compras ÷ quantidade de compras. CAC = investimento ÷ compras.</li>
+      </ul></details>
+    </div>
+  </section>
+
+  <!-- CRIATIVOS -->
+  <section class="vx-tabpanel" id="criativos" role="tabpanel" hidden>
+    <p class="vx-lede" style="margin:0 0 16px">De janeiro a novembro, <b data-c="ads.int"></b> anúncios do Meta veicularam <b data-c="conceitos.int"></b> conceitos de criativo, com <b data-c="inv.brl"></b> investidos e <b data-c="leads.int"></b> leads. Os 3 melhores conceitos concentram <b data-c="top3.pct1"></b> dos leads.</p>
+    <div class="vx-kpis k3" id="kpi-cri"></div>
+    <div class="vx-card vx-panel">
+      <div class="vx-head">
+        <div><h2 class="vx-h">Melhores criativos</h2><p class="vx-hsub">Conceitos de criativo agrupados (todas as versões e conjuntos). Em CPL e CTR, só entram conceitos com R$ 300 ou mais investidos e 10 ou mais leads.</p></div>
+        <div class="vx-seg" id="seg-cri"><button type="button" class="is-on" aria-pressed="true" data-o="leads">Mais leads</button><button type="button" aria-pressed="false" data-o="cpl">Menor CPL</button><button type="button" aria-pressed="false" data-o="ctr">Maior CTR</button></div>
+      </div>
+      <div class="vx-cgrid" id="cgrid"></div>
+    </div>
+    <div class="vx-card vx-panel" id="crm-panel">
+      <div class="vx-head">
+        <div><h2 class="vx-h">Criativos que geraram compras · CRM</h2><p class="vx-hsub">Negócios ganhos no CRM (fechados de 26/12/25 a 25/10/26) cuja origem é um anúncio do Meta. Só entram criativos com valor de compra.</p></div>
+      </div>
+      <div class="vx-kpis k3" id="kpi-crm"></div>
+      <div class="vx-bl" id="crm-bars" style="margin-top:16px"></div>
+      <div class="vx-tablewrap" id="crm-table" style="margin-top:18px"></div>
+      <details class="vx-def"><summary>Como os números do CRM foram tratados</summary><ul>
+        <li>Fonte: relatórios de leads ganhos do CRM, um por ciclo (26 de um mês a 25 do seguinte), de 26/12/25 a 25/10/26. O arquivo do ciclo 26/10 a 25/11 não trazia o relatório do CRM, só a planilha de acompanhamento, então novembro não entra aqui.</li>
+        <li>O criativo foi identificado pela UTM: no formulário instantâneo vem em <i>utm_term</i>; nos leads do site, em <i>utm_content</i>. Os nomes foram agrupados no mesmo conceito usado nos cards acima.</li>
+        <li>Dos <b data-x="tot.int"></b> negócios ganhos no CRM, <b data-x="meta.int"></b> vieram de anúncios do Meta, <b data-x="google.int"></b> do Google Ads e <b data-x="sem.int"></b> estão sem origem registrada.</li>
+        <li>Vários negócios fechados em 2026 vieram de leads criados em 2025. Por isso, “Retorno 2026” só considera as compras cujo lead entrou em 2026, divididas pelo investimento de 2026 no criativo.</li>
+        <li>Os números do CRM não batem 100% com a DRE (R$ <span data-x="tot.mi"></span> mi em <span data-x="tot.int"></span> negócios no CRM contra R$ 20,09 mi em 80 compras na DRE, jan–nov): o CRM passou a ser usado por completo só recentemente.</li>
+      </ul></details>
+    </div>
+    <div class="vx-card vx-panel"><h2 class="vx-h" style="margin-bottom:10px">Todos os conceitos</h2><div class="vx-tablewrap" id="ctable"></div>
+      <details class="vx-def"><summary>Como os números foram calculados</summary><ul>
+        <li>Fonte: Meta Ads, conta CA 01 · Aldanth, de 01/01 a 30/11/2026. A CA 02 não teve gasto no período.</li>
+        <li>Os anúncios foram agrupados pelo conceito do nome (ex.: “AD3-MAI26 [SERVIDOR DE SP]” e “AD3-SET26 [SERVIDOR DE SP]” entram juntos em SERVIDOR DE SP).</li>
+        <li>Leads = leads atribuídos pelo Meta (formulário instantâneo + cadastro no site). “% formulário” mostra quanto veio do formulário instantâneo, que costuma ter custo menor e qualidade a validar com o comercial.</li>
+        <li>CTR = cliques no link ÷ impressões. CPL = investimento ÷ leads.</li>
+        <li>O Meta reporta R$ 32.150,28 e 2.863 leads no período; a planilha registra R$ 31.669,15 e 2.842. A diferença (~1,5%) vem de atualizações de atribuição e corte de datas.</li>
+        <li>Imagens: versão de feed de cada criativo. Em Fila do Precatório a imagem é da versão de abril; em Servidor de SP, Antecipe e Transparência, da versão de setembro; em Prova Social, a capa do vídeo.</li>
+        <li>“Melhor” aqui é volume e custo de lead. MQL, SQL e compras por criativo não estão disponíveis na planilha.</li>
+      </ul></details>
+    </div>
+  </section>
+
+  <p class="vx-foot">Fonte: planilha “Acompanhamento DB · Aldanth”, abas Plataformas e DRE; aba Criativos Meta: Meta Ads (CA 01) e relatórios de negócios ganhos do CRM. Período: janeiro a novembro de 2026. Atualizado em <span id="upd">02/12/2026</span>.</p>
+</div></div>
+
+<script>
+// ---- Dados (fonte: Acompanhamento DB Aldanth — abas Plataformas e DRE, 2026) ----
+const DADOS = [{"mes": "Jan", "meta_inv": 3235.2, "meta_leads": 183, "google_inv": 2904.11, "google_leads": 13, "mql": 35, "sql": 11, "compras": 5, "valor": 846358.8, "margem": 0.05}, {"mes": "Fev", "meta_inv": 2691.79, "meta_leads": 257, "google_inv": 2846.74, "google_leads": 38, "mql": 36, "sql": 19, "compras": 6, "valor": 2840586.43, "margem": 0.05}, {"mes": "Mar", "meta_inv": 3154.58, "meta_leads": 470, "google_inv": 2838.43, "google_leads": 48, "mql": 43, "sql": 20, "compras": 7, "valor": 1298685.25, "margem": 0.05}, {"mes": "Abr", "meta_inv": 3484.75, "meta_leads": 453, "google_inv": 909.04, "google_leads": 9, "mql": 31, "sql": 13, "compras": 8, "valor": 2837539.3, "margem": 0.05}, {"mes": "Mai", "meta_inv": 2902.77, "meta_leads": 221, "google_inv": 622.45, "google_leads": 2, "mql": 26, "sql": 7, "compras": 6, "valor": 940691.39, "margem": 0.05}, {"mes": "Jun", "meta_inv": 3518.46, "meta_leads": 176, "google_inv": 3965.82, "google_leads": 27, "mql": 32, "sql": 24, "compras": 7, "valor": 3558232.88, "margem": 0.05}, {"mes": "Jul", "meta_inv": 2891.75, "meta_leads": 207, "google_inv": 6287.59, "google_leads": 50, "mql": 40, "sql": 25, "compras": 11, "valor": 1438896.67, "margem": 0.05}, {"mes": "Ago", "meta_inv": 2322.0, "meta_leads": 180, "google_inv": 838.66, "google_leads": 12, "mql": 34, "sql": 18, "compras": 7, "valor": 2817737.41, "margem": 0.05}, {"mes": "Set", "meta_inv": 2230.93, "meta_leads": 192, "google_inv": 2765.6, "google_leads": 31, "mql": 36, "sql": 28, "compras": 12, "valor": 951366.97, "margem": 0.05}, {"mes": "Out", "meta_inv": 2566.61, "meta_leads": 253, "google_inv": 3296.42, "google_leads": 33, "mql": 31, "sql": 17, "compras": 7, "valor": 2010705.95, "margem": 0.05}, {"mes": "Nov", "meta_inv": 2670.31, "meta_leads": 250, "google_inv": 3486.7, "google_leads": 36, "mql": 50, "sql": 30, "compras": 4, "valor": 552858.39, "margem": 0.05}];
+
+const BRL = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const BRL0 = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const INT = new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0});
+const DEC1 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const DEC2 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const MES = {Jan:"Janeiro",Fev:"Fevereiro",Mar:"Março",Abr:"Abril",Mai:"Maio",Jun:"Junho",Jul:"Julho",Ago:"Agosto",Set:"Setembro",Out:"Outubro",Nov:"Novembro",Dez:"Dezembro"};
+const short = v => Math.abs(v)>=1e6 ? DEC1.format(v/1e6)+" mi" : Math.abs(v)>=1000 ? DEC1.format(v/1000)+" mil" : INT.format(v);
+const F = {
+  brl: v=>BRL.format(v), brl0: v=>BRL0.format(v), int: v=>INT.format(v), dec1: v=>DEC1.format(v),
+  x1: v=>DEC1.format(v)+"x", x2: v=>DEC2.format(v)+"x", pct1: v=>DEC1.format(v*100)+"%", pct2: v=>DEC2.format(v*100)+"%",
+  mes: v=>MES[v]||v
+};
+const div = (a,b) => b ? a/b : 0;
+
+// ---- Cálculos mensais ----
+const ROWS = DADOS.map(r => {
+  const inv = r.meta_inv + r.google_inv, leads = r.meta_leads + r.google_leads;
+  return {...r, inv, leads,
+    meta_cpl: div(r.meta_inv, r.meta_leads), google_cpl: div(r.google_inv, r.google_leads), cpl: div(inv, leads),
+    cmql: div(inv, r.mql), csql: div(inv, r.sql), cac: div(inv, r.compras),
+    tx_lead_mql: div(r.mql, leads), tx_mql_sql: div(r.sql, r.mql), tx_sql_compra: div(r.compras, r.sql), tx_geral: div(r.compras, leads),
+    ticket: div(r.valor, r.compras), roas: div(r.valor, inv), roi_brl: r.valor*r.margem, roi: div(r.valor*r.margem, inv)};
+});
+const n = ROWS.length;
+const sum = k => d3.sum(ROWS, r => r[k]);
+const T = (() => {
+  const o = {}; ["meta_inv","google_inv","inv","meta_leads","google_leads","leads","mql","sql","compras","valor","roi_brl"].forEach(k => o[k] = sum(k));
+  Object.assign(o, {
+    meta_cpl: div(o.meta_inv,o.meta_leads), google_cpl: div(o.google_inv,o.google_leads), cpl: div(o.inv,o.leads),
+    cmql: div(o.inv,o.mql), csql: div(o.inv,o.sql), cac: div(o.inv,o.compras),
+    tx_lead_mql: div(o.mql,o.leads), tx_mql_sql: div(o.sql,o.mql), tx_sql_compra: div(o.compras,o.sql), tx_geral: div(o.compras,o.leads),
+    tx_mql_compra: div(o.compras,o.mql), leads_por_compra: div(o.leads,o.compras), por100: div(o.compras,o.leads)*100,
+    ticket: div(o.valor,o.compras), roas: div(o.valor,o.inv), roi: div(o.roi_brl,o.inv)
+  });
+  ["inv","leads","mql","sql","compras","valor"].forEach(k => o["media_"+k] = o[k]/n);
+  return o;
+})();
+const best = (k, low) => (low ? d3.least : d3.greatest)(ROWS.filter(r => r[k] > 0), r => r[k]);
+
+// ---- Textos ----
+document.querySelectorAll("[data-t]").forEach(el => { const [k,f] = el.dataset.t.split("."); el.textContent = F[f](T[k]); });
+document.querySelectorAll("[data-share]").forEach(el => { const [p,k] = el.dataset.share.split("."); el.textContent = F.pct1(div(T[p+"_"+k], T[k])); });
+
+// ---- KPIs ----
+const card = (l, v, s) => `<div class="vx-card vx-kpi"><p class="vx-label">${l}</p><span class="vx-big">${v}</span><p class="vx-sub">${s}</p></div>`;
+const bm = (k, f, low) => { const r = best(k, low); return `${low?"menor":"melhor"} mês <b>${F.mes(r.mes)}</b> (${F[f](r[k])})`; };
+document.getElementById("kpi-cons").innerHTML = [
+  card("Investimento", F.brl(T.inv), `média de <b>${F.brl(T.media_inv)}</b> por mês`),
+  card("Leads", F.int(T.leads), `CPL de <b>${F.brl(T.cpl)}</b> · média <b>${F.dec1(T.media_leads)}</b>/mês`),
+  card("MQL", F.int(T.mql), `<b>${F.pct1(T.tx_lead_mql)}</b> dos leads · CMQL <b>${F.brl(T.cmql)}</b>`),
+  card("SQL", F.int(T.sql), `<b>${F.pct1(T.tx_mql_sql)}</b> dos MQLs · CSQL <b>${F.brl(T.csql)}</b>`),
+  card("Quantidade de compras", F.int(T.compras), `<b>${F.pct1(T.tx_sql_compra)}</b> dos SQLs · CAC <b>${F.brl(T.cac)}</b>`),
+  card("Valor das compras", F.brl0(T.valor), `ticket médio de <b>${F.brl0(T.ticket)}</b>`),
+  card("ROAS", F.x1(T.roas), bm("roas","x1")),
+  card("ROI", F.x2(T.roi), `margem de 5% ÷ investimento · ${bm("roi","x2")}`)
+].join("");
+document.getElementById("kpi-plat").innerHTML = [
+  card("Investimento Meta", F.brl(T.meta_inv), `<b>${F.pct1(div(T.meta_inv,T.inv))}</b> do investimento total`),
+  card("Leads Meta", F.int(T.meta_leads), `<b>${F.pct1(div(T.meta_leads,T.leads))}</b> dos leads`),
+  card("CPL Meta", F.brl(T.meta_cpl), bm("meta_cpl","brl",true)),
+  card("Investimento Google", F.brl(T.google_inv), `<b>${F.pct1(div(T.google_inv,T.inv))}</b> do investimento total`),
+  card("Leads Google", F.int(T.google_leads), `<b>${F.pct1(div(T.google_leads,T.leads))}</b> dos leads`),
+  card("CPL Google", F.brl(T.google_cpl), bm("google_cpl","brl",true))
+].join("");
+document.getElementById("kpi-ret").innerHTML = [
+  card("ROAS", F.x1(T.roas), `valor das compras ÷ investimento · ${bm("roas","x1")}`),
+  card("ROI", F.x2(T.roi), `(valor × 5% de margem) ÷ investimento · ${bm("roi","x2",true).replace("menor","pior")}`),
+  card("Investimento em mídia", F.brl(T.inv), `média de <b>${F.brl(T.media_inv)}</b> por mês`),
+  card("Valor das compras", F.brl0(T.valor), `margem de 5%: <b>${F.brl0(T.roi_brl)}</b>`),
+  card("Ticket médio", F.brl0(T.ticket), `valor ÷ <b>${F.int(T.compras)}</b> compras`),
+  card("CAC", F.brl(T.cac), `investimento ÷ compras`)
+].join("");
+
+// ---- Funil ----
+(() => {
+  const st = [
+    {l:"Leads", v:T.leads, c:T.cpl, cl:"CPL", tx:null},
+    {l:"MQL", v:T.mql, c:T.cmql, cl:"CMQL", tx:T.tx_lead_mql},
+    {l:"SQL", v:T.sql, c:T.csql, cl:"CSQL", tx:T.tx_mql_sql},
+    {l:"Compras", v:T.compras, c:T.cac, cl:"CAC", tx:T.tx_sql_compra}
+  ];
+  document.getElementById("funnel").innerHTML = st.map(s => {
+    const p = Math.max(1.5, s.v/T.leads*100), inside = p > 22;
+    return `<div class="vx-fr"><div class="vx-fr-l">${s.l}</div>
+      <div class="vx-fr-track"><div class="vx-fr-bar" style="width:${p}%"></div>
+      <span class="vx-fr-v" style="${inside?`left:12px`:`left:calc(${p}% + 10px)`}">${F.int(s.v)}</span></div>
+      <div class="vx-fr-m">${s.tx==null?"topo do funil":`<b>${F.pct1(s.tx)}</b> da etapa anterior`}<br>${s.cl} <b>${F.brl(s.c)}</b></div></div>`;
+  }).join("");
+})();
+
+// ---- Tabelas ----
+const heat = (v, mx) => { const p = mx ? Math.round(v/mx*100) : 0; return p>0 ? ` style="background-image:linear-gradient(90deg, rgba(227,20,47,.30) ${p}%, transparent ${p}%)"` : ""; };
+function table(w, cols){
+  const mx = {}; cols.forEach(c => { if (c[3]) mx[c[0]] = d3.max(ROWS, r => r[c[0]]); });
+  const th = cols.map(c => `<th${c[2]?' class="num"':''}>${c[1]}</th>`).join("");
+  const body = ROWS.map(r => "<tr>" + cols.map(c => c[0]==="mes" ? `<td>${r.mes}</td>` :
+    `<td class="num"${c[3]?heat(r[c[0]],mx[c[0]]):""}>${F[c[2]](r[c[0]])}</td>`).join("") + "</tr>").join("");
+  const foot = `<tr><th scope="row">Total</th>` + cols.slice(1).map(c => `<td class="num">${F[c[2]](T[c[0]])}</td>`).join("") + "</tr>";
+  const t = document.createElement("table"); t.className = "vx-table";
+  t.innerHTML = `<thead><tr>${th}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot>`;
+  w.appendChild(t);
+}
+const TABS = {
+  cons: [["mes","Mês"],["inv","Investimento","brl",1],["leads","Leads","int"],["mql","MQL","int"],["sql","SQL","int"],["compras","Compras","int"],["valor","Valor das compras","brl0",1],["roas","ROAS","x1"],["roi","ROI","x2"]],
+  plat: [["mes","Mês"],["meta_inv","Invest. Meta","brl",1],["meta_leads","Leads Meta","int"],["meta_cpl","CPL Meta","brl"],["google_inv","Invest. Google","brl",1],["google_leads","Leads Google","int"],["google_cpl","CPL Google","brl"],["inv","Invest. total","brl"],["leads","Leads total","int"],["cpl","CPL total","brl"]],
+  funil: [["mes","Mês"],["leads","Leads","int",1],["mql","MQL","int"],["sql","SQL","int"],["compras","Compras","int"],["tx_lead_mql","Lead→MQL","pct1"],["tx_mql_sql","MQL→SQL","pct1"],["tx_sql_compra","SQL→Compra","pct1"],["cpl","CPL","brl"],["cmql","CMQL","brl"],["csql","CSQL","brl"],["cac","CAC","brl"]],
+  ret: [["mes","Mês"],["inv","Investimento","brl"],["compras","Compras","int"],["valor","Valor das compras","brl0"],["ticket","Ticket médio","brl0"],["roas","ROAS","x1",1],["roi","ROI","x2"],["roi_brl","Margem (5%)","brl0"],["cac","CAC","brl"]]
+};
+document.querySelectorAll("[data-table]").forEach(w => table(w, TABS[w.dataset.table]));
+
+// ---- Configuração dos gráficos ----
+const RED = "var(--vx-red)", PINK = "var(--vx-pink)", SOFT = "var(--vx-soft)";
+const VIEWS = {
+  cons: [
+    {id:"inv", l:"Investimento", mode:"stack", s:[["meta_inv","Meta Ads",RED],["google_inv","Google Ads",PINK]], f:"brl", ax:v=>"R$ "+short(v), lab:v=>short(v), ref:"avg"},
+    {id:"leads", l:"Leads", mode:"stack", s:[["meta_leads","Meta Ads",RED],["google_leads","Google Ads",PINK]], f:"int", ax:v=>INT.format(v), lab:v=>INT.format(v), ref:"avg"},
+    {id:"mql", l:"MQL", mode:"single", s:[["mql","MQL"]], f:"int", ax:v=>INT.format(v), lab:v=>INT.format(v), ref:"avg"},
+    {id:"sql", l:"SQL", mode:"single", s:[["sql","SQL"]], f:"int", ax:v=>INT.format(v), lab:v=>INT.format(v), ref:"avg"},
+    {id:"compras", l:"Compras", mode:"single", s:[["compras","Compras"]], f:"int", ax:v=>INT.format(v), lab:v=>INT.format(v), ref:"avg"},
+    {id:"valor", l:"Valor das compras", mode:"single", s:[["valor","Valor"]], f:"brl0", ax:v=>"R$ "+short(v), lab:v=>short(v), ref:"avg"}
+  ],
+  plat: [
+    {id:"inv", l:"Investimento", mode:"group", s:[["meta_inv","Meta Ads",RED],["google_inv","Google Ads",PINK]], f:"brl", ax:v=>"R$ "+short(v)},
+    {id:"leads", l:"Leads", mode:"group", s:[["meta_leads","Meta Ads",RED],["google_leads","Google Ads",PINK]], f:"int", ax:v=>INT.format(v)},
+    {id:"cpl", l:"CPL", mode:"group", s:[["meta_cpl","Meta Ads",RED],["google_cpl","Google Ads",PINK]], f:"brl", ax:v=>"R$ "+INT.format(v)}
+  ],
+  funil: [
+    {id:"tx_lead_mql", l:"Lead→MQL", mode:"single", s:[["tx_lead_mql","Lead→MQL"]], f:"pct1", ax:v=>INT.format(v*100)+"%", lab:v=>DEC1.format(v*100)+"%", ref:"total"},
+    {id:"tx_mql_sql", l:"MQL→SQL", mode:"single", s:[["tx_mql_sql","MQL→SQL"]], f:"pct1", ax:v=>INT.format(v*100)+"%", lab:v=>INT.format(v*100)+"%", ref:"total"},
+    {id:"tx_sql_compra", l:"SQL→Compra", mode:"single", s:[["tx_sql_compra","SQL→Compra"]], f:"pct1", ax:v=>INT.format(v*100)+"%", lab:v=>INT.format(v*100)+"%", ref:"total"},
+    {id:"cpl", l:"CPL", mode:"single", s:[["cpl","CPL"]], f:"brl", ax:v=>"R$ "+INT.format(v), lab:v=>INT.format(v), ref:"total"},
+    {id:"cmql", l:"CMQL", mode:"single", s:[["cmql","CMQL"]], f:"brl", ax:v=>"R$ "+INT.format(v), lab:v=>INT.format(v), ref:"total"},
+    {id:"csql", l:"CSQL", mode:"single", s:[["csql","CSQL"]], f:"brl", ax:v=>"R$ "+INT.format(v), lab:v=>INT.format(v), ref:"total"},
+    {id:"cac", l:"CAC", mode:"single", s:[["cac","CAC"]], f:"brl", ax:v=>"R$ "+INT.format(v), lab:v=>INT.format(v), ref:"total"}
+  ],
+  ret: [
+    {id:"roas", l:"ROAS", mode:"single", s:[["roas","ROAS"]], f:"x1", ax:v=>INT.format(v)+"x", lab:v=>INT.format(v)+"x", ref:"total"},
+    {id:"roi", l:"ROI", mode:"single", s:[["roi","ROI"]], f:"x2", ax:v=>INT.format(v)+"x", lab:v=>DEC1.format(v)+"x", ref:"total"},
+    {id:"valor", l:"Valor das compras", mode:"single", s:[["valor","Valor"]], f:"brl0", ax:v=>"R$ "+short(v), lab:v=>short(v), ref:"avg"},
+    {id:"ticket", l:"Ticket médio", mode:"single", s:[["ticket","Ticket"]], f:"brl0", ax:v=>"R$ "+short(v), lab:v=>short(v), ref:"avg"}
+  ]
+};
+const cur = {cons:"inv", plat:"inv", funil:"tx_lead_mql", ret:"roas"};
+
+document.querySelectorAll(".vx-seg[data-seg]").forEach(g => {
+  const s = g.dataset.seg;
+  VIEWS[s].forEach(v => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = v.l; b.className = v.id===cur[s] ? "is-on" : ""; b.setAttribute("aria-pressed", v.id===cur[s]);
+    b.addEventListener("click", () => { cur[s] = v.id; g.querySelectorAll("button").forEach(x => { x.classList.toggle("is-on", x===b); x.setAttribute("aria-pressed", x===b); }); drawCharts(); });
+    g.appendChild(b);
+  });
+});
+
+// ---- Tooltips ----
+function tipRow(t,label,value,color){
+  const r = document.createElement("div"); r.className = "vx-tip-row";
+  const a = document.createElement("span");
+  if (color){ const i = document.createElement("i"); i.style.background = color; a.appendChild(i); }
+  a.appendChild(document.createTextNode(label));
+  const b = document.createElement("b"); b.textContent = value; r.append(a,b); t.appendChild(r);
+}
+const sep = t => { const d = document.createElement("div"); d.className = "vx-tip-sep"; t.appendChild(d); };
+const TIPS = {
+  cons: (t,r) => { tipRow(t,"Investimento",F.brl(r.inv)); tipRow(t,"  Meta / Google",F.brl0(r.meta_inv)+" / "+F.brl0(r.google_inv));
+    tipRow(t,"Leads",F.int(r.leads)); tipRow(t,"  Meta / Google",F.int(r.meta_leads)+" / "+F.int(r.google_leads));
+    sep(t); tipRow(t,"MQL",F.int(r.mql)); tipRow(t,"SQL",F.int(r.sql)); tipRow(t,"Compras",F.int(r.compras)); tipRow(t,"Valor das compras",F.brl0(r.valor));
+    sep(t); tipRow(t,"ROAS",F.x1(r.roas)); tipRow(t,"ROI",F.x2(r.roi)); },
+  plat: (t,r) => { tipRow(t,"Investimento Meta",F.brl(r.meta_inv),RED); tipRow(t,"Leads Meta",F.int(r.meta_leads)); tipRow(t,"CPL Meta",F.brl(r.meta_cpl));
+    sep(t); tipRow(t,"Investimento Google",F.brl(r.google_inv),PINK); tipRow(t,"Leads Google",F.int(r.google_leads)); tipRow(t,"CPL Google",F.brl(r.google_cpl));
+    sep(t); tipRow(t,"CPL total",F.brl(r.cpl)); },
+  funil: (t,r) => { tipRow(t,"Leads",F.int(r.leads)); tipRow(t,"MQL",F.int(r.mql)+" ("+F.pct1(r.tx_lead_mql)+")"); tipRow(t,"SQL",F.int(r.sql)+" ("+F.pct1(r.tx_mql_sql)+")"); tipRow(t,"Compras",F.int(r.compras)+" ("+F.pct1(r.tx_sql_compra)+")");
+    sep(t); tipRow(t,"CPL",F.brl(r.cpl)); tipRow(t,"CMQL",F.brl(r.cmql)); tipRow(t,"CSQL",F.brl(r.csql)); tipRow(t,"CAC",F.brl(r.cac)); },
+  ret: (t,r) => { tipRow(t,"Investimento",F.brl(r.inv)); tipRow(t,"Compras",F.int(r.compras)); tipRow(t,"Valor das compras",F.brl0(r.valor)); tipRow(t,"Ticket médio",F.brl0(r.ticket));
+    sep(t); tipRow(t,"ROAS",F.x1(r.roas)); tipRow(t,"ROI",F.x2(r.roi)); tipRow(t,"Margem (5%)",F.brl0(r.roi_brl)); tipRow(t,"CAC",F.brl(r.cac)); }
+};
+
+// ---- Gráfico ----
+function drawChart(el){
+  const key = el.dataset.chart, v = VIEWS[key].find(x => x.id===cur[key]), rows = ROWS;
+  const leg = document.querySelector(`[data-legend="${key}"]`);
+  if (leg) leg.innerHTML = v.mode==="single" ? "" : v.s.map(s => `<li><i style="background:${s[2]}"></i>${s[1]}</li>`).join("");
+  const W = Math.max(280, el.clientWidth || 600), narrow = W < 560, H = narrow ? 270 : 340;
+  const total = r => d3.sum(v.s, s => r[s[0]]);
+  const yMax = v.mode==="group" ? d3.max(rows, r => d3.max(v.s, s => r[s[0]])) : d3.max(rows, total);
+  const m = {top: narrow?14:28, right:14, bottom:30, left:40};
+  const svg = d3.create("svg").attr("width",W).attr("height",H).attr("role","img").attr("aria-label",`${v.l} por mês, janeiro a novembro de 2026`);
+  const tip = document.createElement("div"); tip.className = "vx-tip";
+  el.replaceChildren(svg.node(), tip);
+  const y = d3.scaleLinear().domain([0, yMax*1.12]).nice().range([H-m.bottom, m.top]);
+  const nt = narrow ? 4 : 5;
+  const grid = svg.append("g").attr("class","vx-gridl");
+  const gy = svg.append("g").attr("class","vx-axis").call(d3.axisLeft(y).ticks(nt).tickFormat(v.ax).tickSize(0));
+  gy.select(".domain").remove();
+  let mw = 0; gy.selectAll("text").each(function(){ mw = Math.max(mw, this.getComputedTextLength()); });
+  m.left = Math.ceil(mw) + 16; gy.attr("transform", `translate(${m.left-8},0)`);
+  grid.selectAll("line").data(y.ticks(nt)).join("line").attr("x1",m.left).attr("x2",W-m.right).attr("y1",t=>y(t)).attr("y2",t=>y(t));
+  const x = d3.scaleBand().domain(rows.map(r=>r.mes)).range([m.left, W-m.right]).padding(narrow?0.2:0.28);
+  const off = (x.step()-x.bandwidth())/2, cx = r => x(r.mes)+x.bandwidth()/2;
+  const hl = svg.append("rect").attr("class","vx-hl").attr("y",m.top-8).attr("height",H-m.bottom-m.top+8).attr("width",x.step()).attr("rx",4).style("opacity",0);
+  const gx = svg.append("g").attr("class","vx-axis").attr("transform",`translate(0,${H-m.bottom})`).call(d3.axisBottom(x).tickSize(0).tickPadding(10));
+  gx.select(".domain").attr("class","vx-base");
+  const gid = "vxg-"+key;
+  const lg = svg.append("defs").append("linearGradient").attr("id",gid).attr("x1",0).attr("x2",0).attr("y1",0).attr("y2",1);
+  lg.append("stop").attr("offset","0%").attr("stop-color","#ff3b5c"); lg.append("stop").attr("offset","100%").attr("stop-color","#7a0a1a");
+  const g = svg.append("g").attr("class","vx-bars");
+  if (v.mode==="stack"){
+    const st = d3.stack().keys(v.s.map(s=>s[0]))(rows);
+    g.selectAll("g").data(st).join("g").style("fill",(d,i)=>v.s[i][2]).selectAll("rect").data(d=>d).join("rect")
+      .attr("x",p=>x(p.data.mes)).attr("width",x.bandwidth()).attr("y",p=>y(p[1])).attr("height",p=>Math.max(0,y(p[0])-y(p[1])));
+  } else if (v.mode==="group"){
+    const sub = d3.scaleBand().domain(v.s.map(s=>s[0])).range([0,x.bandwidth()]).padding(0.12);
+    v.s.forEach(s => g.append("g").selectAll("rect").data(rows).join("rect").attr("x",r=>x(r.mes)+sub(s[0])).attr("width",sub.bandwidth())
+      .attr("y",r=>y(r[s[0]])).attr("height",r=>Math.max(0,y(0)-y(r[s[0]]))).attr("rx",2).style("fill",s[2]));
+  } else {
+    g.selectAll("rect").data(rows).join("rect").attr("x",r=>x(r.mes)).attr("width",x.bandwidth()).attr("y",r=>y(total(r))).attr("height",r=>Math.max(0,y(0)-y(total(r)))).attr("rx",3).style("fill",`url(#${gid})`);
+  }
+  if (v.ref){
+    const ref = v.ref==="total" ? T[v.s[0][0]] : d3.mean(rows, total);
+    svg.append("line").attr("class","vx-avg").attr("x1",m.left).attr("x2",W-m.right).attr("y1",y(ref)).attr("y2",y(ref));
+    const al = svg.append("text").attr("class","vx-avgl").attr("x",m.left+4).attr("y",y(ref)-6).text((v.ref==="total"?"ano ":"média ")+F[v.f](ref));
+    const ab = al.node().getBBox();
+    if (!narrow && v.lab){
+      const vl = svg.append("g").selectAll("text").data(rows).join("text").attr("class","vx-vlab").attr("x",cx).attr("y",r=>y(total(r))-6).attr("text-anchor","middle").text(r=>v.lab(total(r)));
+      let mwl = 0; vl.each(function(){ mwl = Math.max(mwl, this.getComputedTextLength()); });
+      if (mwl > x.step()-4) vl.remove();
+      else vl.each(function(){ const b = this.getBBox(); if (b.x < ab.x+ab.width+2 && b.x+b.width > ab.x-2 && b.y < ab.y+ab.height+2 && b.y+b.height > ab.y-2) this.remove(); });
+    }
+  }
+  const show = (ev, r) => {
+    tip.replaceChildren();
+    const h = document.createElement("div"); h.className = "vx-tip-h"; h.textContent = MES[r.mes]+" de 2026"; tip.appendChild(h);
+    TIPS[key](tip, r);
+    tip.style.opacity = 1;
+    const tw = tip.offsetWidth, c = cx(r); let left = c + x.bandwidth()/2 + 10;
+    if (left + tw > W) left = c - x.bandwidth()/2 - 10 - tw;
+    tip.style.left = Math.max(4, Math.min(left, W-tw-4)) + "px"; tip.style.top = m.top + "px";
+    hl.attr("x", x(r.mes)-off).style("opacity",1);
+  };
+  svg.append("g").selectAll("rect").data(rows).join("rect").attr("x",r=>x(r.mes)-off).attr("width",x.step()).attr("y",m.top-8).attr("height",H-m.bottom-m.top+8)
+    .style("fill","transparent").style("cursor","pointer").on("pointerenter",show).on("pointermove",show).on("pointerleave",()=>{ tip.style.opacity = 0; hl.style("opacity",0); });
+}
+
+// ---- Roscas ----
+function drawDonut(el){
+  const k = el.dataset.donut;
+  const parts = [{n:"Meta Ads", v:T["meta_"+k], c:RED}, {n:"Google Ads", v:T["google_"+k], c:PINK}];
+  const S = Math.max(130, Math.min(el.clientWidth || 180, 180)), R = S/2;
+  const svg = d3.create("svg").attr("viewBox",[-R,-R,S,S].join(" ")).attr("width",S).attr("height",S).attr("role","img").attr("aria-label",`Participação de Meta e Google ${k==="inv"?"no investimento":"nos leads"} de 2026`);
+  const tip = document.createElement("div"); tip.className = "vx-tip";
+  el.replaceChildren(svg.node(), tip);
+  const arcs = d3.pie().sort(null).value(p=>p.v)(parts);
+  const arc = d3.arc().innerRadius(R*0.68).outerRadius(R-3).cornerRadius(3).padAngle(0.02);
+  const fv = k==="inv" ? F.brl : F.int;
+  const mv = (ev,a) => {
+    tip.replaceChildren();
+    const h = document.createElement("div"); h.className = "vx-tip-h"; h.textContent = a.data.n; tip.appendChild(h);
+    tipRow(tip, k==="inv"?"Investimento":"Leads", fv(a.data.v), a.data.c);
+    tipRow(tip, "Participação", F.pct1(div(a.data.v, T[k])));
+    tip.style.opacity = 1;
+    const b = el.getBoundingClientRect(), tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(ev.clientX-b.left+12, el.clientWidth-tw)) + "px"; tip.style.top = (ev.clientY-b.top+12) + "px";
+  };
+  svg.append("g").selectAll("path").data(arcs).join("path").attr("d",arc).style("fill",a=>a.data.c).style("filter","drop-shadow(0 0 6px rgba(227,20,47,.45))").style("cursor","pointer")
+    .on("pointerenter",mv).on("pointermove",mv).on("pointerleave",()=>{ tip.style.opacity = 0; });
+  svg.append("text").attr("class","vx-dc-v").attr("text-anchor","middle").attr("dy","0.15em").text(k==="inv" ? "R$ "+short(T.inv) : F.int(T.leads));
+  svg.append("text").attr("class","vx-dc-l").attr("text-anchor","middle").attr("dy","1.7em").text(k==="inv"?"investido":"leads");
+}
+
+// ---- Criativos Meta (fonte: Meta Ads, CA 01, 01/01 a 30/11/2026) ----
+const CRI = ([{"nome": "FILA DO PRECATÓRIO (NOTÍCIA)", "inv": 2758.86, "leads": 982, "form": 981, "impr": 194226, "cliques": 5072, "ads": 3, "ativos": 0, "best": {"ad_id": "120238031376670464", "nome": "AD5-JAN26 [FILA-PRECATORIO-NOTICIA]", "leads": 872, "inv": 2231.7}, "meses": ["JAN", "ABR"]}, {"nome": "SERVIDOR DE SP", "inv": 3780.47, "leads": 439, "form": 412, "impr": 118734, "cliques": 2400, "ads": 9, "ativos": 4, "best": {"ad_id": "120243567409340464", "nome": "AD3-MAI26 [SERVIDOR DE SP]", "leads": 263, "inv": 1366.5}, "meses": ["MAI", "SET"]}, {"nome": "PROVA SOCIAL", "inv": 5095.54, "leads": 253, "form": 123, "impr": 106471, "cliques": 2402, "ads": 4, "ativos": 4, "best": {"ad_id": "120247113918770464", "nome": "R2-JUN26 [PROVA SOCIAL]", "leads": 123, "inv": 713.18}, "meses": ["JUN"]}, {"nome": "NOTÍCIA PRECATÓRIO · A MELHOR EMPRESA", "inv": 2083.31, "leads": 213, "form": 157, "impr": 62947, "cliques": 1142, "ads": 2, "ativos": 0, "best": {"ad_id": "120228709859010464", "nome": "[ADS 14] [NOTICIA PRECATORIO] - A MELHOR EMPRESA", "leads": 157, "inv": 665.44}, "meses": []}, {"nome": "ANTECIPE ACIMA 150K", "inv": 2167.5, "leads": 194, "form": 189, "impr": 52023, "cliques": 960, "ads": 9, "ativos": 4, "best": {"ad_id": "120243567408890464", "nome": "AD1-MAI26 [ANTECIPE-ACIMA150K]", "leads": 174, "inv": 1529.71}, "meses": ["MAI", "SET"]}, {"nome": "TRANSPARÊNCIA TOTAL", "inv": 4012.61, "leads": 183, "form": 106, "impr": 82731, "cliques": 2120, "ads": 8, "ativos": 4, "best": {"ad_id": "120238031376650464", "nome": "AD2-JAN26 [TRANSPARENCIA TOTAL]", "leads": 94, "inv": 543.06}, "meses": ["JAN", "SET"]}, {"nome": "O MAIOR VALOR", "inv": 2236.65, "leads": 170, "form": 155, "impr": 85023, "cliques": 2250, "ads": 5, "ativos": 2, "best": {"ad_id": "120243567408900464", "nome": "R1-MAI26 [O MAIOR VALOR]", "leads": 155, "inv": 1046.44}, "meses": ["MAI"]}, {"nome": "SEGURANÇA NO CARTÓRIO", "inv": 1155.84, "leads": 74, "form": 55, "impr": 25798, "cliques": 576, "ads": 4, "ativos": 4, "best": {"ad_id": "120247113932600464", "nome": "R3-JUL26 [SEGURANÇA NO CARTORIO]", "leads": 55, "inv": 346.13}, "meses": ["JUL"]}, {"nome": "PARA QUEM TEM ACIMA DE 100K", "inv": 716.14, "leads": 70, "form": 65, "impr": 29091, "cliques": 366, "ads": 4, "ativos": 0, "best": {"ad_id": "120233741521420464", "nome": "[ADS 20] [PARA QUEM TEM ACIMA DE 100K]", "leads": 65, "inv": 307.55}, "meses": []}, {"nome": "NÃO CAIA EM GOLPES", "inv": 497.38, "leads": 61, "form": 57, "impr": 10970, "cliques": 209, "ads": 2, "ativos": 0, "best": {"ad_id": "120233356940000464", "nome": "[ADS 3 - NAO CAIA EM GOLPES]", "leads": 57, "inv": 336.04}, "meses": []}, {"nome": "CANSADO DE ESPERAR", "inv": 335.28, "leads": 61, "form": 61, "impr": 10609, "cliques": 193, "ads": 2, "ativos": 0, "best": {"ad_id": "120231750910720464", "nome": "[ADS 17] [CANSADO DE ESPERAR]", "leads": 61, "inv": 231.43}, "meses": []}, {"nome": "VÍDEO PRECATÓRIO SP", "inv": 3212.57, "leads": 61, "form": 0, "impr": 189354, "cliques": 1931, "ads": 3, "ativos": 0, "best": {"ad_id": "120220139067340464", "nome": "[ADS 5 - VIDEO PRECATORIO SP]", "leads": 51, "inv": 2635.06}, "meses": []}, {"nome": "NÃO ESPERE POR DÉCADAS", "inv": 1681.91, "leads": 52, "form": 0, "impr": 37870, "cliques": 1143, "ads": 3, "ativos": 0, "best": {"ad_id": "120219504896380464", "nome": "[ADS 2 - NAO ESPERE POR DECADAS]", "leads": 52, "inv": 1480.35}, "meses": []}, {"nome": "800 AVALIAÇÕES", "inv": 997.33, "leads": 17, "form": 2, "impr": 20760, "cliques": 298, "ads": 5, "ativos": 0, "best": {"ad_id": "120243566662530464", "nome": "AD2-MAI26 [800AVAL]", "leads": 14, "inv": 863.17}, "meses": ["MAI"]}, {"nome": "NOTÍCIA PRECATÓRIO", "inv": 853.71, "leads": 10, "form": 0, "impr": 31213, "cliques": 598, "ads": 2, "ativos": 0, "best": {"ad_id": "120227178224370464", "nome": "[ADS 13] [NOTICIA PRECATORIO]", "leads": 9, "inv": 814.33}, "meses": []}, {"nome": "MELHOR AVALIADA", "inv": 93.39, "leads": 8, "form": 6, "impr": 1471, "cliques": 92, "ads": 4, "ativos": 0, "best": {"ad_id": "120238031376660464", "nome": "AD4-JAN26 [MELHOR AVALIADA]", "leads": 6, "inv": 22.1}, "meses": ["JAN"]}, {"nome": "POLICIAL / PROFESSOR", "inv": 67.25, "leads": 7, "form": 7, "impr": 1559, "cliques": 33, "ads": 2, "ativos": 0, "best": {"ad_id": "120238031376640464", "nome": "AD3-JAN26 [POLICIAL-PROFESSOR]", "leads": 7, "inv": 47.43}, "meses": ["JAN"]}, {"nome": "AINDA DÁ TEMPO", "inv": 39.83, "leads": 3, "form": 3, "impr": 2435, "cliques": 27, "ads": 5, "ativos": 0, "best": {"ad_id": "120235319050640464", "nome": "[ADS 22] [AINDA DA TEMPO]", "leads": 3, "inv": 13.84}, "meses": []}, {"nome": "GUIA SEGURO", "inv": 92.76, "leads": 2, "form": 0, "impr": 1104, "cliques": 16, "ads": 4, "ativos": 0, "best": {"ad_id": "120243566662460464", "nome": "AD5-MAI26-CARR[GUIA SEGURO]", "leads": 2, "inv": 44.86}, "meses": ["MAI"]}, {"nome": "NÃO ESPERE O GOVERNO", "inv": 111.28, "leads": 1, "form": 0, "impr": 2211, "cliques": 46, "ads": 1, "ativos": 0, "best": {"ad_id": "120237657989550464", "nome": "AD1-JAN26 [NÃO ESPERE O GOVERNO]", "leads": 1, "inv": 111.28}, "meses": ["JAN"]}, {"nome": "VOCÊ TEM PRECATÓRIO ACIMA DE 100K", "inv": 129.65, "leads": 1, "form": 0, "impr": 5288, "cliques": 57, "ads": 3, "ativos": 0, "best": {"ad_id": "120233075110190464", "nome": "[ADS 19] [VOCE TEM PRECATORIO ACIMA DE 100K]", "leads": 1, "inv": 58.93}, "meses": []}, {"nome": "TRANSFORME ANOS", "inv": 9.62, "leads": 1, "form": 0, "impr": 333, "cliques": 12, "ads": 1, "ativos": 0, "best": {"ad_id": "120231749900800464", "nome": "[ADS 18] [TRANSFORME ANOS]", "leads": 1, "inv": 9.62}, "meses": []}, {"nome": "CARROSSEL JUL26", "inv": 11.57, "leads": 0, "form": 0, "impr": 226, "cliques": 3, "ads": 1, "ativos": 0, "best": {"ad_id": "120247114139140464", "nome": "AD4-CARR-JUL26", "leads": 0, "inv": 11.57}, "meses": ["JUL"]}, {"nome": "O FINAL DO ANO", "inv": 9.83, "leads": 0, "form": 0, "impr": 282, "cliques": 5, "ads": 1, "ativos": 0, "best": {"ad_id": "120234939939430464", "nome": "[ADS 21] [O FINAL DO ANO]", "leads": 0, "inv": 9.83}, "meses": []}]).map(c => ({...c, cpl: div(c.inv,c.leads), ctr: div(c.cliques,c.impr), pform: div(c.form,c.leads)}));
+const ACT = "1693563864139419";
+const IMG = {"FILA DO PRECATÓRIO (NOTÍCIA)":"img/1-fila.jpg","SERVIDOR DE SP":"img/2-servidor-sp.jpg","PROVA SOCIAL":"img/3-prova-social.jpg",
+  "NOTÍCIA PRECATÓRIO · A MELHOR EMPRESA":"img/4-melhor-empresa.jpg","ANTECIPE ACIMA 150K":"img/5-antecipe-150k.jpg","TRANSPARÊNCIA TOTAL":"img/6-transparencia.jpg"};
+const amLink = id => `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${ACT}&selected_ad_ids=${id}`;
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const CT = (() => {
+  const inv = d3.sum(CRI,c=>c.inv), leads = d3.sum(CRI,c=>c.leads), ads = d3.sum(CRI,c=>c.ads);
+  const byL = [...CRI].sort((a,b)=>b.leads-a.leads);
+  return {inv, leads, ads, conceitos: CRI.length, top3: div(d3.sum(byL.slice(0,3),c=>c.leads), leads), cpl: div(inv,leads)};
+})();
+const CF = {int:F.int, brl:F.brl, pct1:F.pct1};
+document.querySelectorAll("[data-c]").forEach(el => { const [k,f] = el.dataset.c.split("."); el.textContent = CF[f](CT[k]); });
+const elig = c => c.inv >= 300 && c.leads >= 10;
+(() => {
+  const top = [...CRI].sort((a,b)=>b.leads-a.leads)[0];
+  const bc = [...CRI].filter(elig).sort((a,b)=>a.cpl-b.cpl)[0];
+  const ativos = CRI.filter(c=>c.ativos>0);
+  document.getElementById("kpi-cri").innerHTML = [
+    card("Criativo com mais leads", esc(top.nome).replace(/ \(/," <br>("), `<b>${F.int(top.leads)}</b> leads · <b>${F.pct1(div(top.leads,CT.leads))}</b> do total`),
+    card("Menor CPL", F.brl(bc.cpl), `<b>${esc(bc.nome)}</b> · ${F.int(bc.leads)} leads`),
+    card("Conceitos ativos hoje", F.int(ativos.length), `CPL médio da conta no Meta: <b>${F.brl(CT.cpl)}</b>`)
+  ].join("");
+  document.querySelector("#kpi-cri .vx-big").style.fontSize = "clamp(17px,1.7vw,22px)";
+})();
+
+// ---- Compras por criativo (fonte: CRM, negócios ganhos de 26/12/25 a 25/10/26) ----
+const CRM = [{"nome": "FILA DO PRECATÓRIO (NOTÍCIA)", "compras": 7, "valor": 6745191.29, "c26": 7, "v26": 6745191.29, "form": 7, "lead_min": "2026-02-24", "fech": ["2026-03", "2026-04", "2026-05", "2026-05", "2026-05", "2026-06", "2026-10"], "inv26": 2758.86, "leads26": 982}, {"nome": "POSSUI PRECATÓRIO EM SP", "compras": 4, "valor": 2796045.68, "c26": 2, "v26": 363684.28, "form": 0, "lead_min": "2025-08-04", "fech": ["2026-02", "2026-03", "2026-04", "2026-04"], "inv26": null, "leads26": null}, {"nome": "VÍDEO PRECATÓRIO SP", "compras": 11, "valor": 2620171.53, "c26": 3, "v26": 670701.41, "form": 0, "lead_min": "2025-05-20", "fech": ["2026-01", "2026-02", "2026-02", "2026-02", "2026-02", "2026-03", "2026-03", "2026-03", "2026-04", "2026-06", "2026-07"], "inv26": 3212.57, "leads26": 61}, {"nome": "SERVIDOR DE SP", "compras": 5, "valor": 963161.91, "c26": 5, "v26": 963161.91, "form": 3, "lead_min": "2026-06-03", "fech": ["2026-07", "2026-08", "2026-08", "2026-09", "2026-10"], "inv26": 3780.47, "leads26": 439}, {"nome": "CANSADO DE ESPERAR", "compras": 3, "valor": 563597.52, "c26": 3, "v26": 563597.52, "form": 3, "lead_min": "2026-01-24", "fech": ["2026-03", "2026-03", "2026-03"], "inv26": 335.28, "leads26": 61}, {"nome": "NOTÍCIA PRECATÓRIO · A MELHOR EMPRESA", "compras": 4, "valor": 537031.31, "c26": 3, "v26": 371223.53, "form": 2, "lead_min": "2025-10-28", "fech": ["2026-01", "2026-03", "2026-04", "2026-07"], "inv26": 2083.31, "leads26": 213}, {"nome": "NÃO ESPERE POR DÉCADAS", "compras": 2, "valor": 493657.88, "c26": 2, "v26": 493657.88, "form": 0, "lead_min": "2026-02-09", "fech": ["2026-02", "2026-04"], "inv26": 1681.91, "leads26": 52}, {"nome": "PROVA SOCIAL", "compras": 5, "valor": 448199.6, "c26": 5, "v26": 448199.6, "form": 0, "lead_min": "2026-08-23", "fech": ["2026-09", "2026-09", "2026-10", "2026-10", "2026-10"], "inv26": 5095.54, "leads26": 253}, {"nome": "PARA QUEM TEM ACIMA DE 100K", "compras": 1, "valor": 425733.74, "c26": 1, "v26": 425733.74, "form": 0, "lead_min": "2026-01-21", "fech": ["2026-03"], "inv26": 716.14, "leads26": 70}, {"nome": "ANTECIPE ACIMA 150K", "compras": 2, "valor": 298345.27, "c26": 2, "v26": 298345.27, "form": 2, "lead_min": "2026-08-24", "fech": ["2026-09", "2026-09"], "inv26": 2167.5, "leads26": 194}, {"nome": "SERVIDOR APOSENTADO", "compras": 1, "valor": 86292.04, "c26": 0, "v26": 0, "form": 0, "lead_min": "2025-06-18", "fech": ["2026-01"], "inv26": null, "leads26": null}, {"nome": "MOTION", "compras": 1, "valor": 69649.42, "c26": 0, "v26": 0, "form": 1, "lead_min": "2025-09-11", "fech": ["2026-02"], "inv26": null, "leads26": null}];
+const CRM_TOT = {tot:72, tot_v:27575383.97, google:24, sem:2};
+(() => {
+  const metaV = d3.sum(CRM,c=>c.valor), metaN = d3.sum(CRM,c=>c.compras);
+  const X = {tot:CRM_TOT.tot, meta:metaN, google:CRM_TOT.google, sem:CRM_TOT.sem};
+  document.querySelectorAll("[data-x]").forEach(el => { const [k,f] = el.dataset.x.split(".");
+    el.textContent = f==="mi" ? DEC2.format(CRM_TOT.tot_v/1e6) : F.int(X[k]); });
+  const top = CRM[0];
+  document.getElementById("kpi-crm").innerHTML = [
+    card("Compras de criativos Meta", F.int(metaN), `de <b>${F.int(CRM_TOT.tot)}</b> negócios ganhos no CRM · <b>${F.int(CRM.length)}</b> criativos com venda`),
+    card("Valor das compras", F.brl0(metaV), `<b>${F.pct1(div(metaV,CRM_TOT.tot_v))}</b> do valor ganho no CRM · ticket <b>${F.brl0(div(metaV,metaN))}</b>`),
+    card("Criativo que mais vendeu", esc(top.nome).replace(/ \(/," <br>("), `<b>${F.int(top.compras)}</b> compras · <b>${F.brl0(top.valor)}</b> · <b>${F.pct1(div(top.valor,metaV))}</b> do valor Meta`)
+  ].join("");
+  document.querySelector("#kpi-crm .vx-kpi:last-child .vx-big").style.fontSize = "clamp(17px,1.7vw,22px)";
+  const mx = d3.max(CRM,c=>c.valor);
+  document.getElementById("crm-bars").innerHTML = CRM.map(c => {
+    const p = Math.max(1, c.valor/mx*100), inside = p > 38;
+    const lead = c.lead_min < "2026" ? "inclui leads de 2025" : "leads de 2026";
+    return `<div class="vx-br">${IMG[c.nome]?`<img src="${IMG[c.nome]}" alt="">`:`<span class="ph"></span>`}
+      <div class="vx-br-n">${esc(c.nome)}<small>${lead}${c.inv26?"":" · sem investimento em 2026"}</small></div>
+      <div class="vx-br-t"><i style="width:${p}%"></i><b style="${inside?"left:10px":`left:calc(${p}% + 8px)`}">${F.brl0(c.valor)}</b></div>
+      <div class="vx-br-m"><b>${F.int(c.compras)}</b> compra${c.compras>1?"s":""} · ticket <b>${F.brl0(c.valor/c.compras)}</b></div></div>`;
+  }).join("");
+  const th = ["Conceito","Compras","Valor das compras","Ticket médio","Compras com lead 2026","Investimento 2026","Retorno 2026","Via formulário","Meses de fechamento"];
+  const MS = {"01":"jan","02":"fev","03":"mar","04":"abr","05":"mai","06":"jun","07":"jul","08":"ago","09":"set","10":"out","11":"nov","12":"dez"};
+  const body = CRM.map(c => `<tr><td>${IMG[c.nome]?`<img class="vx-thumb" src="${IMG[c.nome]}" alt="">`:""}${esc(c.nome)}</td>
+    <td class="num">${F.int(c.compras)}</td><td class="num"${heat(c.valor,mx)}>${F.brl0(c.valor)}</td><td class="num">${F.brl0(c.valor/c.compras)}</td>
+    <td class="num">${F.int(c.c26)}</td><td class="num">${c.inv26?F.brl(c.inv26):"—"}</td><td class="num">${c.inv26&&c.v26?F.int(c.v26/c.inv26)+"x":"—"}</td>
+    <td class="num">${F.pct1(c.form/c.compras)}</td><td>${[...new Set(c.fech.map(m=>MS[m.slice(5)]))].join(", ")}</td></tr>`).join("");
+  const inv26 = d3.sum(CRM.filter(c=>c.inv26),c=>c.inv26), v26 = d3.sum(CRM,c=>c.v26);
+  const foot = `<tr><th scope="row">Total</th><td class="num">${F.int(metaN)}</td><td class="num">${F.brl0(metaV)}</td><td class="num">${F.brl0(metaV/metaN)}</td><td class="num">${F.int(d3.sum(CRM,c=>c.c26))}</td><td class="num">${F.brl(inv26)}</td><td class="num">${F.int(v26/inv26)}x</td><td class="num">${F.pct1(d3.sum(CRM,c=>c.form)/metaN)}</td><td></td></tr>`;
+  const t = document.createElement("table"); t.className = "vx-table";
+  t.innerHTML = `<thead><tr>${th.map((h,i)=>`<th${i>=1&&i<=7?' class="num"':''}>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot>`;
+  document.getElementById("crm-table").appendChild(t);
+})();
+const CRM_BY = Object.fromEntries(CRM.map(c=>[c.nome,c]));
+let cOrd = "leads";
+function drawCri(){
+  let list = [...CRI];
+  if (cOrd==="leads") list.sort((a,b)=>b.leads-a.leads);
+  else { list = list.filter(elig); list.sort((a,b)=> cOrd==="cpl" ? a.cpl-b.cpl : b.ctr-a.ctr); }
+  const mx = d3.max(CRI, c=>c.leads);
+  document.getElementById("cgrid").innerHTML = list.slice(0,6).map((c,i) => `<div class="vx-card vx-cr">
+    ${IMG[c.nome]?`<a class="vx-cr-img" href="${amLink(c.best.ad_id)}" target="_blank" rel="noopener"><img src="${IMG[c.nome]}" alt="Criativo ${esc(c.nome)}" loading="lazy"></a>`:""}
+    <div class="vx-cr-top"><div class="vx-cr-n">${i+1}</div><div><p class="vx-cr-t">${esc(c.nome)}</p>
+      <span class="vx-chip${c.ativos?" on":""}">${c.ativos?"Ativo":"Pausado"}</span><span class="vx-chip">${c.ads} anúncio${c.ads>1?"s":""}</span></div></div>
+    <div class="vx-cr-m"><div><span>Leads</span><b>${F.int(c.leads)}</b></div><div><span>CPL</span><b>${F.brl(c.cpl)}</b></div>
+      <div><span>Investimento</span><b>${F.brl0(c.inv)}</b></div><div><span>CTR (link)</span><b>${F.pct2(c.ctr)}</b></div></div>
+    ${CRM_BY[c.nome]?`<p class="vx-crm-tag">CRM: <b>${F.int(CRM_BY[c.nome].compras)}</b> compra${CRM_BY[c.nome].compras>1?"s":""} · <b>${F.brl0(CRM_BY[c.nome].valor)}</b></p>`:`<p class="vx-crm-tag" style="color:var(--vx-muted)">CRM: sem compra registrada</p>`}
+    <div class="vx-cr-bar" title="Leads em relação ao melhor conceito"><i style="width:${Math.max(2,c.leads/mx*100)}%"></i></div>
+    <div class="vx-cr-f"><span>${F.pct1(div(c.leads,CT.leads))} dos leads · ${F.pct1(c.pform)} via formulário</span><a href="${amLink(c.best.ad_id)}" target="_blank" rel="noopener">Ver anúncio ↗</a></div>
+  </div>`).join("");
+}
+document.querySelectorAll("#seg-cri button").forEach(b => b.addEventListener("click", () => {
+  cOrd = b.dataset.o; document.querySelectorAll("#seg-cri button").forEach(x => { x.classList.toggle("is-on", x===b); x.setAttribute("aria-pressed", x===b); }); drawCri();
+}));
+drawCri();
+(() => {
+  const list = [...CRI].sort((a,b)=>b.leads-a.leads), mx = d3.max(list,c=>c.leads);
+  const th = ["Conceito","Status","Anúncios","Investimento","Leads","CPL","CTR (link)","% formulário","Meses (nome)","Melhor anúncio"];
+  const body = list.map(c => `<tr><td>${IMG[c.nome]?`<img class="vx-thumb" src="${IMG[c.nome]}" alt="">`:""}${esc(c.nome)}</td><td>${c.ativos?"Ativo":"Pausado"}</td><td class="num">${c.ads}</td><td class="num">${F.brl(c.inv)}</td>
+    <td class="num"${heat(c.leads,mx)}>${F.int(c.leads)}</td><td class="num">${c.leads?F.brl(c.cpl):"—"}</td><td class="num">${F.pct2(c.ctr)}</td><td class="num">${c.leads?F.pct1(c.pform):"—"}</td>
+    <td>${c.meses.join(", ")||"—"}</td><td><a href="${amLink(c.best.ad_id)}" target="_blank" rel="noopener">${esc(c.best.nome)} ↗</a></td></tr>`).join("");
+  const foot = `<tr><th scope="row">Total</th><td></td><td class="num">${CT.ads}</td><td class="num">${F.brl(CT.inv)}</td><td class="num">${F.int(CT.leads)}</td><td class="num">${F.brl(CT.cpl)}</td><td class="num">${F.pct2(div(d3.sum(CRI,c=>c.cliques),d3.sum(CRI,c=>c.impr)))}</td><td class="num">${F.pct1(div(d3.sum(CRI,c=>c.form),CT.leads))}</td><td></td><td></td></tr>`;
+  const t = document.createElement("table"); t.className = "vx-table";
+  t.innerHTML = `<thead><tr>${th.map((h,i)=>`<th${i>=2&&i<=7?' class="num"':''}>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot>`;
+  document.getElementById("ctable").appendChild(t);
+})();
+
+function drawCharts(){
+  document.querySelectorAll(".vx-tabpanel:not([hidden]) [data-chart]").forEach(drawChart);
+  document.querySelectorAll(".vx-tabpanel:not([hidden]) [data-donut]").forEach(drawDonut);
+}
+
+// ---- Abas ----
+const tabs = [...document.querySelectorAll(".vx-tab")], panels = [...document.querySelectorAll(".vx-tabpanel")];
+function showTab(id, push){
+  panels.forEach(p => p.hidden = p.id !== id);
+  tabs.forEach(t => { const on = t.dataset.tab === id; t.classList.toggle("is-on",on); t.setAttribute("aria-selected",on); });
+  if (push) try { history.replaceState(null, "", "#"+id); } catch(e){}
+  drawCharts();
+}
+tabs.forEach(t => t.addEventListener("click", () => showTab(t.dataset.tab, true)));
+const h0 = location.hash.slice(1);
+showTab(panels.some(p => p.id === h0) ? h0 : "consolidado", false);
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawCharts, 120); });
+window.addEventListener("beforeprint", () => { panels.forEach(p => p.hidden = false); drawCharts(); });
+window.addEventListener("afterprint", () => showTab(location.hash.slice(1) || "consolidado", false));
+</script>
+</body>
+</html>
